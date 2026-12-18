@@ -81,3 +81,25 @@ kubectl cluster-info          # cluster endpoint info
 ```
 eksctl delete cluster --name my-eks-cluster --region ap-southeast-2
 ```
+# Nginx-Server Deployment- Commands.
+```
+kubectl apply -f deployment.yaml
+```
+```
+kubectl apply -f servive-lb.yaml
+```
+```
+kubectl get svc
+```
+```
+kubectl delete deployments --all
+```
+```
+kubectl apply -f service-nodeport.yaml
+```
+```
+kubectl get svc
+```
+```
+Public-IP-Worker-node : container-port-num(30000 - 32767)
+```
