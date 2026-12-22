@@ -6,11 +6,15 @@ spec:
   replicas: 2
   selector:
     matchLabels:
-      app: nginx
+      project: expense
+      module: backend
+      environment: dev
   template:
     metadata:
       labels:
-        app: nginx
+        project: expense
+        module: backend
+        environment: dev
     spec:
       containers:
       - name: nginx
@@ -26,8 +30,12 @@ metadata:
 spec:
   type: LoadBalancer
   selector:
-    app: nginx
+    project: expense
+    module: backend
+    environment: dev
   ports:
-  - protocol: TCP
+  - name: nginx-svc-port
+    protocol: TCP
     port: 80
     targetPort: 80
+
