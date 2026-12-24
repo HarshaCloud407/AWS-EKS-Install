@@ -103,3 +103,44 @@ kubectl get svc
 ```
 Public-IP-Worker-node : container-port-num(30000 - 32767)
 ```
+# EBS Volume Drivers Installation and IAM Permission for K8S Cluster to Access EBS Volumes.
+1. Associate IAM OIDC Provider. [Replace with your Cluster & Region details].
+```
+eksctl utils associate-iam-oidc-provider \
+  --cluster my-eks-cluster \
+  --region ap-southeast-2 \
+  --approve
+  ```
+2. Create IAM Role for EBS CSI Driver.
+```
+eksctl create iamserviceaccount \
+  --cluster my-eks-cluster \
+  --region ap-southeast-2 \
+  --namespace kube-system \
+  --name ebs-csi-controller-sa \
+  --role-name AmazonEKS_EBS_CSI_DriverRole \
+  --attach-policy-arn arn:aws:iam::aws:policy/service-role/AmazonEBSCSIDriverPolicy \
+  --approve
+  ```
+3. Install AWS EBS CSI Add-on.
+```
+aws eks create-addon \
+  --cluster-name my-eks-cluster \
+  --addon-name aws-ebs-csi-driver \
+  --service-account-role-arn arn:aws:iam::205506433860:role/AmazonEKS_EBS_CSI_DriverRole \
+  --region ap-southeast-2 \
+  --resolve-conflicts OVERWRITE
+  ```
+4. Verify EBS CSI Driver Installation.
+```
+kubectl get pods -n kube-system | grep ebs
+```
+5. Check EKS add-on status.
+```
+aws eks describe-addon \
+  --cluster-name my-eks-cluster \
+  --addon-name aws-ebs-csi-driver \
+  --region ap-southeast-2 \
+  --query 'addon.status' \
+  --output text
+  ```
